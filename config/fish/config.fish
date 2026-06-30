@@ -10,6 +10,10 @@ else
     alias ls "ls -G"
 end
 
+if type -q direnv
+    direnv hook fish | source
+end
+
 if type -q mise
     mise activate fish | source
 end
