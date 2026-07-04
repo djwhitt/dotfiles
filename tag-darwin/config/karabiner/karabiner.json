@@ -5,7 +5,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Caps Lock -> Left Control (hold) / Escape (tap)",
+                        "description": "Caps Lock -> Left Control",
                         "manipulators": [
                             {
                                 "from": {
@@ -13,7 +13,6 @@
                                     "modifiers": { "optional": ["any"] }
                                 },
                                 "to": [{ "key_code": "left_control" }],
-                                "to_if_alone": [{ "key_code": "escape" }],
                                 "type": "basic"
                             }
                         ]
