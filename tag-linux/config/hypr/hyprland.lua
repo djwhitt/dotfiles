@@ -18,7 +18,7 @@ hl.workspace_rule({ workspace = "10", monitor = "desc:ASUS VS228", persistent = 
 
 -- ----- Startup Applications -----
 hl.on("hyprland.start", function()
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("XCURSOR_THEME=Adwaita XCURSOR_SIZE=24 waybar")
     hl.exec_cmd("mako")
     hl.exec_cmd("nm-applet")
     hl.exec_cmd("blueman-applet")

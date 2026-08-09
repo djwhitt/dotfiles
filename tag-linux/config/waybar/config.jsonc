@@ -3,14 +3,16 @@
     "position": "top",
     "height": 30,
 
-    "modules-left": ["hyprland/workspaces"],
+    "modules-left": ["ext/workspaces"],
     "modules-center": ["clock"],
     "modules-right": ["cpu", "memory", "temperature", "pulseaudio", "network", "battery", "tray"],
 
-    "hyprland/workspaces": {
-        "format": "{id}",
-        "on-scroll-up": "hyprctl dispatch workspace e-1",
-        "on-scroll-down": "hyprctl dispatch workspace e+1"
+    "ext/workspaces": {
+        "format": "{name}",
+        "sort-by-name": true,
+        "on-click": "activate",
+        "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+        "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
     },
 
     "cpu": {
@@ -64,6 +66,8 @@
     },
 
     "battery": {
+        "bat": "BAT1",
+        "adapter": "ACAD",
         "format": "{icon} {capacity}%",
         "format-charging": "󰂄 {capacity}%",
         "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
