@@ -43,12 +43,15 @@ if (( running )); then
 
   if [[ -n $DOCKER ]]; then
     echo "$running_count containers running"
+    echo "Containers"
 
     # List every container (running + stopped) with per-container actions.
     # Format: state<TAB>name  (state is "running", "exited", etc.)
+    running_names=()
     while IFS=$'\t' read -r state name; do
       [[ -z $name ]] && continue
       if [[ $state == running ]]; then
+        running_names+=("$name")
         echo "--🟢 $name | color=green"
         echo "----Stop | shell=\"$DOCKER\" param1=stop param2=\"$name\" terminal=false refresh=true"
         echo "----Restart | shell=\"$DOCKER\" param1=restart param2=\"$name\" terminal=false refresh=true"
@@ -59,6 +62,27 @@ if (( running )); then
         echo "----Remove | shell=\"$DOCKER\" param1=rm param2=\"$name\" terminal=false refresh=true"
       fi
     done < <("$DOCKER" ps -a --format '{{.State}}'$'\t''{{.Names}}' 2>/dev/null)
+
+    if (( ${#running_names[@]} > 0 )); then
+      quoted_names=""
+      for name in "${running_names[@]}"; do
+        printf -v q '%q' "$name"
+        quoted_names+=" $q"
+      done
+
+      stop_all_script="/tmp/swiftbar-colima-stop-all.sh"
+      cat >"$stop_all_script" <<EOF
+#!/bin/bash
+button=\$(/usr/bin/osascript -e 'button returned of (display dialog "Stop all ${#running_names[@]} running containers?" with title "Colima" buttons {"Cancel", "Stop All"} default button "Cancel" cancel button "Cancel")' 2>/dev/null)
+if [[ "\$button" == "Stop All" ]]; then
+  "$DOCKER" stop$quoted_names
+fi
+EOF
+      chmod +x "$stop_all_script"
+
+      echo "---"
+      echo "Stop All Containers | shell=\"$stop_all_script\" terminal=false refresh=true color=red"
+    fi
   fi
 
   echo "---"
