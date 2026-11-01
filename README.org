@@ -1,0 +1,68 @@
+* Linux desktop configuration
+
+The Framework laptop and desktop share =tag-linux/config/hypr/hyprland.lua=,
+application/workspace rules, shortcuts, appearance, and startup applications.
+RCM installs these small host-specific files alongside the shared config:
+
+- =host-<hostname>/config/hypr/host.lua=: monitor, touchpad, brightness keys.
+- =host-<hostname>/config/hypr/hyprlock-host.conf=: fingerprint authentication.
+- =host-<hostname>/config/waybar/host.jsonc=: visible modules and battery settings.
+
+The laptop uses its internal display at preferred resolution and scale 2.
+The desktop uses the Dell S2725QS at 3840x2160, 120 Hz, scale 1.5. If the HDMI
+connection cannot sustain 120 Hz, change the desktop's =host.lua= to 60 Hz.
+Workspaces 1-10 and app placement are the same on both machines, without dock
+monitor assignments or a monitor event handler. Both lock after five minutes
+and blank the screen after ten. CPU temperature uses the AMD k10temp sensor's
+stable device path, which is the same on these two machines.
+
+** Install/update
+
+Clone this repository into =~/.dotfiles= on a new host. Back up any existing
+configs before replacing them. Use =lsrc= to preview the affected links.
+For just the desktop session and its launcher helpers (not shell, Git, mail,
+or private configs), run from your home directory:
+
+#+begin_src sh
+rcup -K -v -d "$HOME/.dotfiles" -t linux \
+  rcrc config/hypr config/waybar config/kitty config/mako \
+  local/bin/hypr-keybinds local/bin/ensure-emacs \
+  local/bin/ensure-kitty-lf local/bin/ensure-kitty-nvim local/bin/e
+#+end_src
+
+RCM selects the =host-framework13= or =host-framework-desktop= overrides by
+hostname. The desktop's =rcrc= deliberately references only this repository;
+it does not require copying the private dotfiles repository.
+
+** Handy dictation
+
+Install/select =parakeet-tdt-0.6b-v3= in Handy (the model directory is
+=~/.local/share/com.pais.handy/models/parakeet-tdt-0.6b-v3-int8=). Set the typing
+tool to =wtype= and shortcut activation to push-to-talk, matching the laptop.
+The default microphone follows the PipeWire default input. Right Alt is mapped
+to F13 by keyd; Hyprland invokes Handy on both press and release.
+
+Handy settings and model weights stay in its runtime data directory, not Git.
+Its =settings_store.json= must only be edited while Handy is stopped; it may
+contain API keys, so never copy it wholesale between hosts or into this repo.
+For a headless recognition check with a 16 kHz mono WAV:
+
+#+begin_src sh
+handy --transcribe-file /path/to/test.wav --model parakeet-tdt-0.6b-v3 --json
+#+end_src
+
+** Validate/apply
+
+#+begin_src sh
+python3 -m unittest discover -s "$HOME/.dotfiles/.tests" -v
+Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua"
+hyprctl reload
+hyprctl configerrors
+hyprctl -j monitors all
+#+end_src
+
+Hyprland's startup hook runs on login, not reload. On an existing session,
+restart Waybar and Hypridle after changing their configs, and start any missing
+startup applications; logging out and back in also does this. Lock/unlock and
+screen-off/resume should be checked interactively rather than locking a remote
+user's session during deployment.

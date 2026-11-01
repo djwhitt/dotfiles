@@ -1,0 +1,3 @@
+TAGS="linux"
+DOTFILES_DIRS="/home/djwhitt/.dotfiles"
+EXCLUDES="Makefile CLAUDE.md AGENTS.md README.org PLAN.org"

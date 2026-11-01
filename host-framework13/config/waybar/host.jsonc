@@ -1,0 +1,10 @@
+{
+    "modules-right": ["cpu", "memory", "temperature", "pulseaudio", "network", "battery", "tray"],
+    "battery": {
+        "bat": "BAT1",
+        "adapter": "ACAD",
+        "format": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+    }
+}

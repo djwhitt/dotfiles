@@ -5,7 +5,7 @@
 
     "modules-left": ["ext/workspaces"],
     "modules-center": ["clock"],
-    "modules-right": ["cpu", "memory", "temperature", "pulseaudio", "network", "battery", "tray"],
+    "include": ["~/.config/waybar/host.jsonc"],
 
     "ext/workspaces": {
         "format": "{name}",
@@ -34,11 +34,11 @@
     },
 
     "temperature": {
+        "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon",
+        "input-filename": "temp1_input",
         "format": "󰔏 {temperatureC}°C",
-        "states": {
-            "warning": 70,
-            "critical": 90
-        }
+        "warning-threshold": 70,
+        "critical-threshold": 90
     },
 
     "clock": {
@@ -63,14 +63,6 @@
         "format-ethernet": "󰈀 {ipaddr}",
         "format-disconnected": "󰖪 disconnected",
         "tooltip-format": "{ifname}: {ipaddr}/{cidr}"
-    },
-
-    "battery": {
-        "bat": "BAT1",
-        "adapter": "ACAD",
-        "format": "{icon} {capacity}%",
-        "format-charging": "󰂄 {capacity}%",
-        "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
     },
 
     "tray": {

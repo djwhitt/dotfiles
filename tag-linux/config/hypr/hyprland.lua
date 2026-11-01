@@ -1,20 +1,12 @@
 -- ~/.config/hypr/hyprland.lua
 
--- ----- Monitors -----
--- Internal display (HiDPI)
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = 2 })
-
--- External monitor (ASUS)
-hl.monitor({ output = "desc:ASUS VS228", mode = "preferred", position = "1440x0", scale = 1 })
-
--- Fallback for any other monitors
+-- ----- Host-specific Displays and Input -----
+local home = os.getenv("HOME")
+-- Fallback for an unfamiliar display; RCM installs this host's overrides below.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+dofile(home .. "/.config/hypr/host.lua")
 
--- ----- Workspace Rules -----
-hl.workspace_rule({ workspace = "7", monitor = "desc:ASUS VS228", persistent = true })
-hl.workspace_rule({ workspace = "8", monitor = "eDP-1" })
-hl.workspace_rule({ workspace = "9", monitor = "desc:ASUS VS228", default = true, persistent = true })
-hl.workspace_rule({ workspace = "10", monitor = "desc:ASUS VS228", persistent = true })
+-- Workspaces follow the active display. App-to-workspace rules remain shared.
 
 -- ----- Startup Applications -----
 hl.on("hyprland.start", function()
@@ -24,12 +16,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("gammastep")
     hl.exec_cmd("hypridle")
-    hl.exec_cmd("~/.local/bin/hypr-monitor-handler")
     hl.exec_cmd("handy") -- speech-to-text; toggled by the dictation keybind
 end)
 
 -- ----- Environment Variables -----
-local home = os.getenv("HOME")
 local path = os.getenv("PATH")
 for _, directory in ipairs({ home .. "/.npm-packages/bin", home .. "/.local/bin" }) do
     if not (":" .. path .. ":"):find(":" .. directory .. ":", 1, true) then
@@ -53,13 +43,6 @@ hl.config({
             tap_to_click = true,
         },
     },
-})
-
--- Touchpad-specific overrides
-hl.device({
-    name = "pixa3854:00-093a:0274-touchpad",
-    sensitivity = 0.2,
-    accel_profile = "adaptive",
 })
 
 -- ----- General, Decoration, Layout, and Misc Settings -----
@@ -215,8 +198,6 @@ bind("SHIFT + Print", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
 
 -- Dictation (Handy STT): hold Right Alt to record, release to transcribe.
 -- keyd maps Right Alt to KEY_F13 (evdev 183 = Hyprland keycode 191).

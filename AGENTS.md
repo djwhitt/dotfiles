@@ -10,6 +10,7 @@ This is a dotfiles repository managed with **RCM** (rcm/lsrc). Dotfiles are syml
 
 Deployment is controlled by a per-host rcrc file at `host-<hostname>/rcrc`:
 - `host-framework13/rcrc` — `TAGS="linux"`, enables `tag-linux/` configs
+- `host-framework-desktop/rcrc` — `TAGS="linux"`, public dotfiles only
 - `host-Davids-MacBook-Pro/rcrc` — `TAGS="darwin"`, enables `tag-darwin/` configs
 
 Settings common to both hosts:
@@ -43,7 +44,16 @@ Companion RCM repo for sensitive configs, merged via `DOTFILES_DIRS` in rcrc. Se
 - `tag-darwin/` - macOS-specific configs (karabiner)
 - `local/bin/` - Cross-platform utility scripts
 - `gnupg/` - GnuPG agent/config
-- `host-framework13/`, `host-Davids-MacBook-Pro/` - Host-specific rcrc overrides
+- `host-framework13/`, `host-framework-desktop/` - Host-specific RCM, Hyprland display/input, Hyprlock authentication, and Waybar module settings
+- `host-Davids-MacBook-Pro/` - macOS RCM settings
+
+## Hyprland on Linux
+
+`tag-linux/config/hypr/hyprland.lua` is shared. RCM installs each host's
+`config/hypr/host.lua`, `config/hypr/hyprlock-host.conf`, and
+`config/waybar/host.jsonc` alongside the shared configs. Both Linux hosts use
+one screen, without workspace-to-monitor assignments or a docking handler.
+See `README.org` for deployment and validation instructions.
 
 ## Key Applications
 
