@@ -1,7 +1,6 @@
 set -g fish_greeting ""
 
 alias j="just"
-alias contagent="$HOME/supabase/devenvs-ws/contagent/contagent"
 
 if command ls --version 2>/dev/null | string match -q "*GNU*"
     alias ls "ls --hyperlink=auto --color=auto"
