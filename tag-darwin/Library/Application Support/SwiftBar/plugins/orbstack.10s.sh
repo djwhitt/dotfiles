@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
 
-# <xbar.title>Colima</xbar.title>
+# <xbar.title>OrbStack</xbar.title>
 # <xbar.version>v1.0</xbar.version>
-# <xbar.desc>Show Colima status and start/stop the container runtime</xbar.desc>
-# <xbar.dependencies>bash,colima,docker</xbar.dependencies>
+# <xbar.desc>Show OrbStack status and start/stop the container runtime</xbar.desc>
+# <xbar.dependencies>bash,orbctl,docker</xbar.dependencies>
 # <swiftbar.hideAbout>true</swiftbar.hideAbout>
 # <swiftbar.hideRunInTerminal>true</swiftbar.hideRunInTerminal>
 
-# Nix installs colima/docker under /run/current-system/sw/bin, which the
-# GUI-launched plugin does not get on PATH by default.
-PATH=/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:$PATH
+# Nix installs docker under /run/current-system/sw/bin and Homebrew links orbctl
+# into /opt/homebrew/bin; the GUI-launched plugin gets neither on PATH by default.
+PATH=/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.orbstack/bin:$PATH
 
-COLIMA=$(command -v colima)
+ORBCTL=$(command -v orbctl)
 DOCKER=$(command -v docker)
 
-if [[ -z $COLIMA ]]; then
+if [[ -z $ORBCTL ]]; then
   echo "🐳⚠️"
   echo "---"
-  echo "colima not found on PATH"
+  echo "orbctl not found on PATH"
   exit 0
 fi
 
-status=$("$COLIMA" status 2>&1)
+status=$("$ORBCTL" status 2>&1)
 
-if [[ $status =~ "colima is running" ]]; then
+if [[ $status =~ "Running" ]]; then
   running=1
   if [[ -n $DOCKER ]]; then
     running_count=$("$DOCKER" ps -q 2>/dev/null | wc -l | tr -d ' ')
@@ -39,7 +39,7 @@ fi
 echo "---"
 
 if (( running )); then
-  echo "Colima is running | color=green"
+  echo "OrbStack is running | color=green"
 
   if [[ -n $DOCKER ]]; then
     echo "$running_count containers running"
@@ -70,10 +70,10 @@ if (( running )); then
         quoted_names+=" $q"
       done
 
-      stop_all_script="/tmp/swiftbar-colima-stop-all.sh"
+      stop_all_script="/tmp/swiftbar-orbstack-stop-all.sh"
       cat >"$stop_all_script" <<EOF
 #!/bin/bash
-button=\$(/usr/bin/osascript -e 'button returned of (display dialog "Stop all ${#running_names[@]} running containers?" with title "Colima" buttons {"Cancel", "Stop All"} default button "Cancel" cancel button "Cancel")' 2>/dev/null)
+button=\$(/usr/bin/osascript -e 'button returned of (display dialog "Stop all ${#running_names[@]} running containers?" with title "OrbStack" buttons {"Cancel", "Stop All"} default button "Cancel" cancel button "Cancel")' 2>/dev/null)
 if [[ "\$button" == "Stop All" ]]; then
   "$DOCKER" stop$quoted_names
 fi
@@ -86,14 +86,15 @@ EOF
   fi
 
   echo "---"
-  echo "Stop Colima | shell=\"$COLIMA\" param1=stop terminal=false refresh=true"
-  echo "Restart Colima | shell=\"$COLIMA\" param1=restart terminal=false refresh=true"
+  echo "Stop OrbStack | shell=\"$ORBCTL\" param1=stop terminal=false refresh=true"
+  # `orbctl restart` only restarts named machines, so stop and start the service.
+  echo "Restart OrbStack | shell=/bin/bash param1=-c param2=\"'$ORBCTL' stop && '$ORBCTL' start\" terminal=false refresh=true"
 else
-  echo "Colima is stopped | color=gray"
+  echo "OrbStack is stopped | color=gray"
   echo "---"
-  echo "Start Colima | shell=\"$COLIMA\" param1=start terminal=false refresh=true"
+  echo "Start OrbStack | shell=\"$ORBCTL\" param1=start terminal=false refresh=true"
 fi
 
 echo "---"
-echo "$("$COLIMA" version 2>/dev/null | head -1) | size=11 color=gray"
+echo "$("$ORBCTL" version 2>/dev/null | head -1) | size=11 color=gray"
 echo "Refresh | refresh=true"
